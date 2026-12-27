@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Stub for `claude -p`: reads the prompt on stdin, answers by pass marker.
+# Logs one line per invocation to $STUB_LOG.
+[ "${1:-}" = "-p" ] || { echo "stub: expected -p" >&2; exit 64; }
+prompt=$(cat)
+pass=$(printf '%s\n' "$prompt" | sed -n 's/^PASS: //p' | head -n1)
+echo "$pass" >> "${STUB_LOG:-/dev/null}"
+[ "${STUB_FAIL:-}" = "$pass" ] && exit 1
+case "$pass" in
+  find)
+    echo "Thinking: reasoning-marker the key looks real."
+    awk '/^=== FILE: /{f=$3} /AKIA/{print "CANDIDATE|" f "|" $1 "|hard-coded AWS key"}
+         /eval/{print "CANDIDATE|" f "|" $1 "|use of eval"}' <<< "$prompt"
+    echo "CANDIDATE|/nope/ghost.py|1|file that was never given"
+    echo "not a candidate line" ;;
+  verify)
+    if printf '%s\n' "$prompt" | grep -q 'reasoning-marker'; then
+      echo "VERDICT: CONFIRMED"; echo "REASON: LEAKED"
+    elif printf '%s\n' "$prompt" | grep -q '^Claim: .*AWS'; then
+      echo "VERDICT: CONFIRMED"; echo "REASON: literal key in source"
+    else
+      echo "VERDICT: REJECTED"; echo "REASON: eval input is constant"
+    fi ;;
+  report)
+    echo "# Audit report"
+    printf '%s\n' "$prompt" | grep -E '^[^ ]+\|[0-9]+\|' | sed 's/^/- /' ;;
+  *) echo "stub: unknown pass" >&2; exit 65 ;;
+esac
