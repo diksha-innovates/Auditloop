@@ -17,7 +17,7 @@ case "$pass" in
     if printf '%s\n' "$prompt" | grep -q 'reasoning-marker'; then
       echo "VERDICT: CONFIRMED"; echo "REASON: LEAKED"
     elif printf '%s\n' "$prompt" | grep -q '^Claim: .*AWS'; then
-      echo "VERDICT: CONFIRMED"; echo "REASON: literal key in source"
+      echo "VERDICT: CONFIRMED"; echo "SEVERITY: High"; echo "REASON: literal \"key\" in source"
     else
       echo "VERDICT: REJECTED"; echo "REASON: eval input is constant"
     fi ;;
